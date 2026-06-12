@@ -4,6 +4,7 @@
   gather_facts: false
   vars:
     aws_key_name: aws-test-key
+    aws_keypair_owner: "{{ aws_keypair_owner | default(create_vm_aws_owner_tag | default('default')) }}"
   tasks:
     - name: Create keypair
       ansible.builtin.include_role:
