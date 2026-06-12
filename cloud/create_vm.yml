@@ -4,9 +4,9 @@
   gather_facts: false
   vars:
     create_vm_vm_blueprint: "{{ vm_blueprint }}"
-    create_vm_vm_owner: "{{ create_vm_vm_owner | default(create_vm_aws_owner_tag | default(omit)) }}"
-    create_vm_vm_environment: "{{ create_vm_vm_environment | default(vm_environment | default(omit)) }}"
-    create_vm_vm_deployment: "{{ create_vm_vm_deployment | default(vm_deployment | default(omit)) }}"
+    create_vm_vm_owner: "{{ create_vm_aws_owner_tag | default('ansible') }}"
+    create_vm_vm_environment: "{{ vm_environment | default('default') }}"
+    create_vm_vm_deployment: "{{ vm_deployment | default('default') }}"
   vars_files:
     - "blueprints/{{ vm_blueprint }}.yml"
   tasks:
