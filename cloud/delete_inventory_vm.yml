@@ -1,0 +1,9 @@
+---
+- name: Delete VM from AWS dynamic inventory
+  hosts: "{{ _hosts | default(omit) }}"
+  gather_facts: false
+  tasks:
+    - name: Delete inventory VM
+      ansible.builtin.include_role:
+        name: demo.cloud.aws
+        tasks_from: delete_inventory_vm

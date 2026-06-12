@@ -1,0 +1,10 @@
+---
+- name: Create AWS VPC cloud report
+  hosts: localhost
+  gather_facts: false
+  vars:
+    reports_type: vpc
+  tasks:
+    - name: Publish VPC report
+      ansible.builtin.include_role:
+        name: demo.cloud.aws_reports

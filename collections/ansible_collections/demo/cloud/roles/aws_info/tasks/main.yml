@@ -1,0 +1,8 @@
+---
+- name: Validate info_scope
+  ansible.builtin.fail:
+    msg: "info_scope must be one of: vpcs, instances, igws, combined, regions"
+  when: info_scope not in ['vpcs', 'instances', 'igws', 'combined', 'regions']
+
+- name: Include info scope tasks
+  ansible.builtin.include_tasks: "{{ info_scope }}.yml"

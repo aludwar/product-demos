@@ -1,0 +1,40 @@
+---
+- name: Validate reports_type
+  ansible.builtin.fail:
+    msg: "reports_type must be 'vpc' or 'tags'"
+  when: reports_type not in ['vpc', 'tags']
+
+- name: Create report bucket
+  amazon.aws.s3_bucket:
+    name: "{{ reports_aws_bucket_name }}"
+    region: "{{ reports_aws_region }}"
+    state: present
+    acl: "{{ reports_aws_bucket_permissions if not reports_use_s3_policy else omit }}"
+    policy: "{{ lookup('ansible.builtin.template', 'policy.json') if reports_use_s3_policy else omit }}"
+    public_access: "{{ reports_aws_public_access }}"
+    object_ownership: BucketOwnerPreferred
+
+- name: Configure bucket for website
+  community.aws.s3_website:
+    name: "{{ reports_aws_bucket_name }}"
+    state: present
+    suffix: "{{ 'index.html' if reports_type == 'tags' else omit }}"
+    error_key: "{{ 'index.html' if reports_type == 'tags' else omit }}"
+
+- name: Put website files
+  community.aws.s3_sync:
+    bucket: "{{ reports_aws_bucket_name }}"
+    file_root: "{{ role_path }}/files"
+    permission: "{{ reports_aws_bucket_permissions }}"
+    region: "{{ reports_aws_region }}"
+    mime_map:
+      .css: text/css
+      .js: application/javascript
+      .png: image/png
+      .jpg: image/jpeg
+      .jpeg: image/jpeg
+      .gif: image/gif
+      .svg: image/svg+xml
+
+- name: Include report type tasks
+  ansible.builtin.include_tasks: "{{ reports_type }}.yml"

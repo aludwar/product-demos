@@ -1,0 +1,4 @@
+---
+- name: Azure cloud role is not yet implemented
+  ansible.builtin.fail:
+    msg: "The demo.cloud.azure role is a stub. Azure support is not yet available in this collection."

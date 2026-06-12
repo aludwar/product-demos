@@ -1,0 +1,8 @@
+---
+- name: Validate ssm_mode
+  ansible.builtin.fail:
+    msg: "ssm_mode must be 'basic' or 'assume_role'"
+  when: ssm_mode not in ['basic', 'assume_role']
+
+- name: Include SSM tasks
+  ansible.builtin.include_tasks: "{{ ssm_mode }}.yml"

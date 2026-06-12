@@ -1,0 +1,24 @@
+---
+namespace: demo
+name: cloud
+version: 1.0.0
+readme: README.md
+authors:
+  - Red Hat Product Demos
+description: Multi-cloud infrastructure roles for Red Hat Product Demos.
+license:
+  - GPL-3.0-or-later
+tags:
+  - cloud
+  - aws
+  - azure
+  - gcp
+dependencies:
+  amazon.aws: ">=6.5.0"
+  community.aws: ">=6.3.0"
+repository: https://github.com/ansible/product-demos
+homepage: https://github.com/ansible/product-demos
+issues: https://github.com/ansible/product-demos/issues
+build_ignore:
+  - .git
+  - .gitignore

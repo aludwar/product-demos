@@ -1,0 +1,33 @@
+---
+- name: Create AWS transit peer network
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - vars/main.yml
+  vars:
+    network_mode: transit
+    network_operation: create
+  tasks:
+    - name: Validate required variables
+      ansible.builtin.assert:
+        that:
+          - aws_region is defined
+          - dmz_ssh_key_name is defined
+          - priv_network_ssh_key_name is defined
+        fail_msg: Required variables not set
+
+    - name: Create transit network
+      ansible.builtin.include_role:
+        name: demo.cloud.aws_network
+
+- name: Configure DMZ SSH access
+  hosts: DMZ
+  gather_facts: false
+  vars_files:
+    - vars/main.yml
+  tasks:
+    - name: Configure DMZ SSH
+      ansible.builtin.include_role:
+        name: demo.cloud.aws
+        tasks_from: configure_dmz_ssh

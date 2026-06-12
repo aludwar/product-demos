@@ -1,0 +1,18 @@
+---
+- name: 1dRHEL training - create VPC
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    aws_vpc_name: aws-demo1-vpc
+    aws_vpc_cidr_block: 192.168.0.0/24
+    aws_subnet_cidr: 192.168.0.0/24
+    aws_sg_name: aws-demo1-sg
+    aws_subnet_name: aws-demo1-subnet
+    aws_rt_name: aws-demo1-rt
+    create_vm_aws_region: "{{ ec2_region | default('us-east-1') }}"
+  tasks:
+    - name: Create VPC
+      ansible.builtin.include_role:
+        name: demo.cloud.aws
+        tasks_from: create_vpc

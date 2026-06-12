@@ -10,10 +10,6 @@ aws_region: us-east-1
 aws_vm_name: "{{ vm_name }}"
 aws_vm_owner: "{{ vm_owner }}"
 aws_blueprint: "{{ vm_blueprint }}"
-# aws_image_filter: "{{ omit }}"
-# aws_instance_size: "{{ omit }}"
-# aws_image_architecture: "{{ omit }}"
-# aws_image_owners: "{{ omit }} "
 aws_userdata_template: default
 aws_keypair_name: "{{ aws_vpc_name }}-{{ aws_vpc_prefix }}-demo-key"
 aws_securitygroup_name: "{{ aws_vpc_name }}-{{ aws_vpc_prefix }}-sec-group"
@@ -22,3 +18,35 @@ aws_purpose_tag: ansible_demo
 aws_ansiblegroup_tag: cloud
 aws_ec2_wait: true
 aws_snapshots: {}
+aws_tenancy: default
+aws_vpc_azs:
+  us-east-1:
+    - us-east-1a
+    - us-east-1b
+    - us-east-1c
+  us-east-2:
+    - us-east-2a
+    - us-east-2b
+    - us-east-2c
+  us-west-1:
+    - us-west-1b
+    - us-west-1c
+  us-west-2:
+    - us-west-2a
+    - us-west-2b
+    - us-west-2c
+
+# Create VM defaults (from infrastructure_config create_vm role)
+create_vm_vm_blueprint: ""
+create_vm_aws_region: "{{ aws_region }}"
+create_vm_aws_instance_size: t2.micro
+create_vm_aws_tenancy: default
+create_vm_aws_ec2_wait: true
+create_vm_aws_userdata_template: default
+create_vm_vm_name: demo_vm
+create_vm_vm_deployment: default
+create_vm_vm_environment: default
+create_vm_vm_owner: ansible
+create_vm_vm_purpose: demo
+create_vm_aws_image_filter: RHEL-9*HVM-*Hourly*
+create_vm_aws_image_architecture: x86_64

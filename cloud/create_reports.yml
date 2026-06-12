@@ -1,0 +1,11 @@
+---
+- name: Create AWS tags report
+  hosts: localhost
+  gather_facts: false
+  vars:
+    reports_type: tags
+    reports_aws_region: "{{ create_vm_aws_region | default('us-east-1') }}"
+  tasks:
+    - name: Publish tags report
+      ansible.builtin.include_role:
+        name: demo.cloud.aws_reports

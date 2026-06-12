@@ -1,0 +1,4 @@
+---
+- name: GCP cloud role is not yet implemented
+  ansible.builtin.fail:
+    msg: "The demo.cloud.gcp role is a stub. GCP support is not yet available in this collection."

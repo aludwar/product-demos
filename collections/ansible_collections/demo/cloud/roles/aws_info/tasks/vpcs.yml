@@ -1,0 +1,9 @@
+---
+- name: Retrieve vpc information
+  amazon.aws.ec2_vpc_net_info:
+    region: "{{ ec2_region }}"
+  register: vpc_info
+
+- name: Print vpc info to terminal
+  ansible.builtin.debug:
+    msg: "{{ vpc_info }}"

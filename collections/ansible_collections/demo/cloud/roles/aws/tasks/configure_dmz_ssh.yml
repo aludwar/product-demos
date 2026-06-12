@@ -1,0 +1,31 @@
+---
+- name: Configure DMZ SSH access to private network hosts
+  when:
+    - ansible_ssh_user is defined
+    - ssh_key_data is defined
+    - priv_network_ssh_user is defined
+    - vpc_priv_net_hosts_pattern is defined
+    - ansible_ssh_private_key_file_dest_path is defined
+  block:
+    - name: Create SSH config file
+      ansible.builtin.lineinfile:
+        path: ~/.ssh/config
+        line: |
+          host {{ vpc_priv_net_hosts_pattern }}
+            User {{ priv_network_ssh_user }}
+            IdentityFile {{ ansible_ssh_private_key_file_dest_path }}
+        create: true
+        mode: "0655"
+
+    - name: Secure SSH config file
+      ansible.builtin.file:
+        path: ~/.ssh/config
+        mode: "0600"
+
+    - name: Add SSH private key to DMZ host
+      ansible.builtin.template:
+        src: ssh_priv_key.j2
+        dest: "{{ ansible_ssh_private_key_file_dest_path }}"
+        owner: "{{ ansible_ssh_user }}"
+        group: "{{ ansible_ssh_user }}"
+        mode: "0600"

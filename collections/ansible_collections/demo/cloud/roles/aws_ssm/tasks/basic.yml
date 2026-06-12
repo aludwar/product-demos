@@ -1,0 +1,24 @@
+---
+- name: Run command via SSM host
+  ansible.builtin.command: ls -la
+  register: ssm_command_output
+
+- name: Print command output
+  ansible.builtin.debug:
+    var: ssm_command_output
+
+- name: Create file via SSM connection
+  vars:
+    ansible_connection: community.aws.aws_ssm
+    ansible_aws_ssm_region: "{{ ansible_aws_ssm_region }}"
+    ansible_aws_ssm_bucket_name: "{{ ansible_aws_ssm_bucket_name }}"
+    ansible_aws_ssm_instance_id: "{{ ansible_aws_ssm_instance_id }}"
+    ansible_user: "{{ ansible_user }}"
+  ansible.builtin.file:
+    path: "{{ ssm_demo_file_path }}"
+    state: touch
+  register: ssm_file_output
+
+- name: Print file module output
+  ansible.builtin.debug:
+    var: ssm_file_output

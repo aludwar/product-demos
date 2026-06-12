@@ -1,0 +1,13 @@
+---
+- name: Validate network_mode
+  ansible.builtin.fail:
+    msg: "network_mode must be 'direct' or 'transit'"
+  when: network_mode not in ['direct', 'transit']
+
+- name: Validate network_operation
+  ansible.builtin.fail:
+    msg: "network_operation must be 'create' or 'delete'"
+  when: network_operation not in ['create', 'delete']
+
+- name: Include network tasks
+  ansible.builtin.include_tasks: "{{ network_mode }}/{{ network_operation }}.yml"

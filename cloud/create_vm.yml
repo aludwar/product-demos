@@ -1,0 +1,16 @@
+---
+- name: Create AWS VM
+  hosts: localhost
+  gather_facts: false
+  vars:
+    create_vm_vm_blueprint: "{{ vm_blueprint }}"
+    create_vm_vm_owner: "{{ create_vm_vm_owner | default(create_vm_aws_owner_tag | default(omit)) }}"
+    create_vm_vm_environment: "{{ create_vm_vm_environment | default(vm_environment | default(omit)) }}"
+    create_vm_vm_deployment: "{{ create_vm_vm_deployment | default(vm_deployment | default(omit)) }}"
+  vars_files:
+    - "blueprints/{{ vm_blueprint }}.yml"
+  tasks:
+    - name: Create VM
+      ansible.builtin.include_role:
+        name: demo.cloud.aws
+        tasks_from: create_vm

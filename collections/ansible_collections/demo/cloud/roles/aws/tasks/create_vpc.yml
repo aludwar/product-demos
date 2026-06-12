@@ -1,0 +1,119 @@
+---
+- name: Create VPC
+  amazon.aws.ec2_vpc_net:
+    state: present
+    name: "{{ aws_vpc_name }}"
+    cidr_block: "{{ aws_vpc_cidr_block }}"
+    tenancy: "{{ aws_tenancy | default('default') }}"
+    region: "{{ create_vm_aws_region | default(aws_region) }}"
+    tags:
+      owner: "{{ aws_owner_tag | default(aws_vm_owner) }}"
+      purpose: "{{ aws_purpose_tag }}"
+  register: aws_vpc
+
+- name: Create internet gateway
+  amazon.aws.ec2_vpc_igw:
+    state: present
+    vpc_id: "{{ aws_vpc.vpc.id }}"
+    region: "{{ create_vm_aws_region | default(aws_region) }}"
+    tags:
+      Name: "{{ aws_vpc_name }}"
+      owner: "{{ aws_owner_tag | default(aws_vm_owner) }}"
+      purpose: "{{ aws_purpose_tag }}"
+  register: aws_gateway
+
+- name: Create security group internal
+  amazon.aws.ec2_security_group:
+    state: present
+    name: "{{ aws_sg_name | default(aws_securitygroup_name) }}"
+    region: "{{ create_vm_aws_region | default(aws_region) }}"
+    description: Inbound WinRM and RDP, http for demo servers and internal AD ports
+    rules:
+      - proto: tcp
+        ports:
+          - 80
+          - 443
+          - 22
+          - 5986
+          - 88
+          - 3389
+          - 9090
+        cidr_ip: 0.0.0.0/0
+      - proto: icmp
+        to_port: -1
+        from_port: -1
+        cidr_ip: 0.0.0.0/0
+      - proto: tcp
+        ports:
+          - 80
+          - 5986
+          - 3389
+          - 53
+          - 135
+          - 139
+          - 389
+          - 445
+          - 464
+          - 5432
+          - 636
+          - 873
+          - 3268-3269
+          - 1024-65535
+        cidr_ip: "{{ aws_vpc_cidr_block }}"
+      - proto: udp
+        ports:
+          - 53
+          - 88
+          - 123
+          - 137-138
+          - 389
+          - 445
+          - 464
+          - 1024-65535
+        cidr_ip: "{{ aws_vpc_cidr_block }}"
+    rules_egress:
+      - proto: -1
+        cidr_ip: 0.0.0.0/0
+    vpc_id: "{{ aws_vpc.vpc.id }}"
+    tags:
+      Name: "{{ aws_sg_name | default(aws_securitygroup_name) }}"
+      owner: "{{ aws_owner_tag | default(aws_vm_owner) }}"
+      purpose: "{{ aws_purpose_tag }}"
+
+- name: Create a subnet in the VPC
+  amazon.aws.ec2_vpc_subnet:
+    state: present
+    vpc_id: "{{ aws_vpc.vpc.id }}"
+    cidr: "{{ aws_subnet_cidr }}"
+    region: "{{ create_vm_aws_region | default(aws_region) }}"
+    az: "{{ aws_vpc_azs[create_vm_aws_region | default(aws_region)] | shuffle | first }}"
+    map_public: true
+    tags:
+      Name: "{{ aws_subnet_name | default(aws_vpc_name + '-subnet') }}"
+      owner: "{{ aws_owner_tag | default(aws_vm_owner) }}"
+      purpose: "{{ aws_purpose_tag }}"
+  register: aws_subnet
+
+- name: Create a subnet route table
+  amazon.aws.ec2_vpc_route_table:
+    state: present
+    vpc_id: "{{ aws_vpc.vpc.id }}"
+    region: "{{ create_vm_aws_region | default(aws_region) }}"
+    subnets:
+      - "{{ aws_subnet.subnet.id }}"
+    routes:
+      - dest: 0.0.0.0/0
+        gateway_id: "{{ aws_gateway.gateway_id }}"
+    tags:
+      Name: "{{ aws_rt_name | default(aws_vpc_name + '-rt') }}"
+      owner: "{{ aws_owner_tag | default(aws_vm_owner) }}"
+      purpose: "{{ aws_purpose_tag }}"
+
+- name: Set VPC stats
+  ansible.builtin.set_stats:
+    data:
+      stat_aws_region: '{{ create_vm_aws_region | default(aws_region) }}'
+      stat_aws_vpc_id: '{{ aws_vpc.vpc.id }}'
+      stat_aws_vpc_cidr: '{{ aws_vpc_cidr_block }}'
+      stat_aws_subnet_id: '{{ aws_subnet.subnet.id }}'
+      stat_aws_subnet_cidr: '{{ aws_subnet_cidr }}'

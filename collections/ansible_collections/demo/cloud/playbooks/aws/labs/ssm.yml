@@ -1,0 +1,8 @@
+---
+- name: AWS SSM lab
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run SSM demo
+      ansible.builtin.include_role:
+        name: demo.cloud.aws_ssm

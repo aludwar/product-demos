@@ -1,0 +1,9 @@
+---
+- name: Create automation mesh demo infrastructure
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Create mesh demo
+      ansible.builtin.include_role:
+        name: demo.cloud.aws_mesh

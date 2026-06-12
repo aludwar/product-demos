@@ -1,0 +1,9 @@
+---
+- name: Retrieve information about all instances
+  amazon.aws.ec2_instance_info:
+    region: "{{ ec2_region }}"
+  register: ec2_instance_info
+
+- name: Print instance info to terminal
+  ansible.builtin.debug:
+    msg: "{{ ec2_instance_info }}"

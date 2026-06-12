@@ -1,0 +1,11 @@
+---
+- name: Combined AWS info lab
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    info_scope: combined
+  tasks:
+    - name: Display combined AWS info
+      ansible.builtin.include_role:
+        name: demo.cloud.aws_info
